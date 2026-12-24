@@ -30,9 +30,15 @@ set: `sva_post_nba` promotes its own.
 | Regression scenario, driver and design run by hand | unpatched: only step 1 at time 0; patched: all 3 steps at time 0 |
 | Five small cocotb cases (`#0`, mailbox, fork) | unpatched: 3 of 5 stall; patched: all finish at time 0 |
 | AVL `examples/uvm/phases` and `adder` (UVM 2020.3.1) | unpatched: both fail; patched: both pass |
-| **New test through `cargo test`** | **not run** |
-| **Full test suite** | **not run**: ran out of memory building it on a 15 GB laptop |
+| New test in the `strings` suite | passes with the fix; not run without it |
+| Full test suite, release build | 10,746 passed, 0 failed, 3 ignored |
+| **Documentation test** | **not run** |
 | **clippy, instruction count, JIT, seed comparison** | **not run** |
+
+The suite was built with LTO off, 16 codegen units and no debug info, and the
+test programs were run directly rather than through `cargo test`, with 3 test
+threads. The build was made just before the fix was committed, from the same
+source.
 
 AVL's 89 other examples pass on *unpatched* 0.11.8. They have not been run on
 the patched build.
@@ -54,18 +60,20 @@ git worktree add ../xezim-base b51bd3be    # unpatched, for comparison
 
 ## To do
 
-1. **The new test passes, and fails without the fix.**
+1. **The new test fails without the fix.** It is known to pass with it.
 
    ```bash
-   cargo test --release --test strings vpi_rw_write_inactive
    git restore -s b51bd3be src/compiler/simulator/vpi_cb.rs
    cargo test --release --test strings vpi_rw_write_inactive   # must fail
    git restore src/compiler/simulator/vpi_cb.rs
    ```
 
-2. **Full suite.** `CONTRIBUTING.md` asks for the result in the pull request
-   and gives 9,906 passing and 3 ignored for 0.11.8; expect one more pass.
-   Run any failure in `../xezim-base` too, to see whether it is new.
+2. **Full suite, if anything changed.** `CONTRIBUTING.md` asks for the result in
+   the pull request. It passes on `b51bd3be` plus the fix, so rerun it only
+   after a rebase, or to have a plain `cargo test` result to quote. (The 9,906
+   in `CONTRIBUTING.md` is older than this commit; expect 10,746 plus the
+   documentation test.) Do not commit while it builds: the binary records the
+   git revision, so cargo starts again. Run any failure in `../xezim-base` too, to see whether it is new.
 
    ```bash
    cargo test --release --no-fail-fast 2>&1 | tee suite.log
