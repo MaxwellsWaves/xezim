@@ -40,8 +40,7 @@ test programs were run directly rather than through `cargo test`, with 3 test
 threads. The build was made just before the fix was committed, from the same
 source.
 
-AVL's 89 other examples pass on *unpatched* 0.11.8. They have not been run on
-the patched build.
+AVL's 89 other examples pass on both unpatched 0.11.8 and the patched build.
 
 ## Setup
 
@@ -98,7 +97,8 @@ git worktree add ../xezim-base b51bd3be    # unpatched, for comparison
    test file is rustfmt-clean. `vpi_cb.rs` already differs from rustfmt in
    places this change does not touch; leave those alone.
 
-5. **cocotb and UVM.** With cocotb 2.x and AVL's development install active,
+5. **cocotb and UVM, after a rebase.** All of this passes on `b51bd3be` plus the
+   fix. With cocotb 2.x and AVL's development install active,
    and both xezim trees built with `cargo build --release`:
 
    ```bash
