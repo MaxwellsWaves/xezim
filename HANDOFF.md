@@ -18,6 +18,19 @@ runs what the write woke. The `#0` parks the process in `inactive_queue`,
 which the event loop does not look at when it picks the next time. An ordinary
 tick is safe because `run_one_tick` ends with `promote_inactive_to_active()`.
 
+### Standalone reproduction
+
+`handoff/vpi-rw-inactive/` (this branch only) holds the regression test's
+scenario as plain files: a VPI driver in C and two small designs. No cocotb or
+UVM needed.
+
+```bash
+handoff/vpi-rw-inactive/run.sh [xezim-binary] [xezim-source-tree]
+```
+
+It exits 0 with the fix and 1 without it. Unpatched, steps 2 and 3 never happen
+in `top.sv`, and happen at 50 instead of 0 in `top_later.sv`.
+
 ## The fix
 
 `vpi_open_delta()` now makes the same call, unless `sva_post_nba_busy` is
